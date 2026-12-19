@@ -83,6 +83,24 @@ def prices(tickers: list[str]) -> tuple[dict[str, dict[str, float]], list[str]]:
 
 
 # ---------------------------------------------------------------------------------------------------- beräkning
+HOLIDAYS = {"01-01", "07-04", "12-25"}                    # grov regel; räcker för en ungefärlig "nästa"-dag
+
+
+def next_rebalance(snapshot: str) -> str:
+    """Ungefärlig nästa ombalansering: första vardagen i månaden efter nästa månadsskifte (minst två veckor bort).
+    Kan skrivas över med "nasta_ombalansering" i config.json."""
+    cfg = ROOT / "config.json"
+    if cfg.exists():
+        v = json.loads(cfg.read_text(encoding="utf-8")).get("nasta_ombalansering")
+        if v:
+            return v
+    d = dt.date.fromisoformat(snapshot[:10]) + dt.timedelta(days=14)
+    d = dt.date(d.year + (d.month == 12), d.month % 12 + 1, 1)
+    while d.weekday() >= 5 or d.strftime("%m-%d") in HOLIDAYS:
+        d += dt.timedelta(days=1)
+    return d.isoformat()
+
+
 def series(px: dict[str, float], days: list[str], start_price: float | None) -> list[float]:
     """Kurs per handelsdag; luckor fylls med föregående kurs. Saknas startdagen används startkursen från portföljen."""
     out, last = [], None
@@ -123,21 +141,32 @@ def compute(periods: list[dict], px: dict[str, dict[str, float]]) -> dict:
                 continue                                  # periodens startdag = förra periodens slutdag
             curve.append([d, cum_p * port[k] - 1, cum_s * spy_rel[k] - 1])
         pers.append({"start": days[0], "slut": days[-1], "portfolj": port[-1] - 1, "spy": spy_rel[-1] - 1,
-                     "pagaende": end is None})
+                     "pagaende": end is None, "snapshot": per.get("snapshot"),
+                     "innehav": sorted(({"ticker": h["ticker"], "namn": h.get("namn", ""), "delar": h["delar"],
+                                         "avk": round(rel[h["ticker"]][-1] - 1, 5),
+                                         "bidrag": round(h["vikt"] / wsum * (rel[h["ticker"]][-1] - 1), 6)}
+                                        for h in hs), key=lambda x: -x["avk"])})
         if end is None:
             prev = -2 if len(days) > 1 else -1
             holdings = []
             for h in hs:
                 r = rel[h["ticker"]]
+                last_px = px.get(h["ticker"], {})
                 holdings.append({"ticker": h["ticker"], "namn": h.get("namn", ""), "delar": h["delar"],
                                  "vikt": h["vikt"] / wsum, "sedan": r[-1] - 1, "idag": r[-1] / r[prev] - 1,
-                                 "saknas": not px.get(h["ticker"], {}).get(days[-1])})
+                                 "bidrag": h["vikt"] / wsum * (r[-1] - 1),
+                                 "kurs": last_px.get(days[-1]), "startkurs": h.get("startkurs"),
+                                 "kurva": [round(v - 1, 5) for v in r],
+                                 "saknas": not last_px.get(days[-1])})
             parts = {}
             for p in PARTS:
                 xs = [rel[h["ticker"]][-1] for h in hs if p in h["delar"].split(" + ")]
                 parts[p] = sum(xs) / len(xs) - 1 if xs else None
             cur = {"start": days[0], "innehav": sorted(holdings, key=lambda x: -x["sedan"]), "delar": parts,
-                   "portfolj": port[-1] - 1, "spy": spy_rel[-1] - 1}
+                   "portfolj": port[-1] - 1, "spy": spy_rel[-1] - 1, "dagar": days,
+                   "spy_kurva": [round(v - 1, 5) for v in spy_rel],
+                   "snapshot": per.get("snapshot"),
+                   "nasta_ombalansering": next_rebalance(per.get("snapshot") or days[0])}
         cum_p *= port[-1]
         cum_s *= spy_rel[-1]
     last, prev = curve[-1], (curve[-2] if len(curve) > 1 else [first, 0.0, 0.0])
