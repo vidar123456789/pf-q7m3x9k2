@@ -1,0 +1,392 @@
+[
+ {
+  "start": "2026-10-27",
+  "snapshot": "2026-10-28",
+  "holdings": [
+   {
+    "ticker": "MANH",
+    "namn": "Manhattan Associates Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 233.98
+   },
+   {
+    "ticker": "MEDP",
+    "namn": "Medpace Holdings Inc",
+    "delar": "ROIC + Kvalitet",
+    "vikt": 0.0714285714285714,
+    "startkurs": 673.79
+   },
+   {
+    "ticker": "PLTR",
+    "namn": "Palantir Technologies Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 198.73
+   },
+   {
+    "ticker": "VEEV",
+    "namn": "Veeva Systems Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 313.46
+   },
+   {
+    "ticker": "RDDT",
+    "namn": "Reddit Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 136.46
+   },
+   {
+    "ticker": "NTNX",
+    "namn": "Nutanix Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 72.74
+   },
+   {
+    "ticker": "TOST",
+    "namn": "Toast Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 31.77
+   },
+   {
+    "ticker": "SNDK",
+    "namn": "SanDisk Corp",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 163.105
+   },
+   {
+    "ticker": "MRNA",
+    "namn": "Moderna Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 207.97
+   },
+   {
+    "ticker": "LITE",
+    "namn": "Lumentum Holdings Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 866.18
+   },
+   {
+    "ticker": "MU",
+    "namn": "Micron Technology Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 928.76
+   },
+   {
+    "ticker": "RVMD",
+    "namn": "Revolution Medicines Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 186.22
+   },
+   {
+    "ticker": "DELL",
+    "namn": "Dell Technologies Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 501.96
+   },
+   {
+    "ticker": "DOCN",
+    "namn": "DigitalOcean Holdings Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 106.39
+   },
+   {
+    "ticker": "CHTR",
+    "namn": "Charter Communications Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 104.93
+   },
+   {
+    "ticker": "VG",
+    "namn": "Venture Global Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 13.81
+   },
+   {
+    "ticker": "CMCSA",
+    "namn": "Comcast Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 21.84
+   },
+   {
+    "ticker": "GEN",
+    "namn": "Gen Digital Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 24.25
+   },
+   {
+    "ticker": "THC",
+    "namn": "Tenet Healthcare Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 262.05
+   },
+   {
+    "ticker": "APA",
+    "namn": "APA Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 50.79
+   },
+   {
+    "ticker": "OMC",
+    "namn": "Omnicom Group Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 78.73
+   },
+   {
+    "ticker": "EXEL",
+    "namn": "Exelixis Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 65.35
+   },
+   {
+    "ticker": "TPR",
+    "namn": "Tapestry Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 111.39
+   },
+   {
+    "ticker": "ADBE",
+    "namn": "Adobe Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 248.36
+   },
+   {
+    "ticker": "DECK",
+    "namn": "Deckers Outdoor Corp",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 80.54
+   },
+   {
+    "ticker": "HALO",
+    "namn": "Halozyme Therapeutics Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 128.5
+   },
+   {
+    "ticker": "PAYC",
+    "namn": "Paycom Software Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 261.94
+   }
+  ]
+ },
+ {
+  "start": "2026-11-27",
+  "snapshot": "2026-11-30",
+  "holdings": [
+   {
+    "ticker": "MEDP",
+    "namn": "Medpace Holdings Inc",
+    "delar": "ROIC + Kvalitet",
+    "vikt": 0.0714285714285714,
+    "startkurs": 603.98
+   },
+   {
+    "ticker": "PLTR",
+    "namn": "Palantir Technologies Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 172.17
+   },
+   {
+    "ticker": "MANH",
+    "namn": "Manhattan Associates Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 253.36
+   },
+   {
+    "ticker": "VEEV",
+    "namn": "Veeva Systems Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 271.6
+   },
+   {
+    "ticker": "RDDT",
+    "namn": "Reddit Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 93.83
+   },
+   {
+    "ticker": "GEV",
+    "namn": "GE Vernova Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 735.31
+   },
+   {
+    "ticker": "NTNX",
+    "namn": "Nutanix Inc",
+    "delar": "ROIC",
+    "vikt": 0.0357142857142857,
+    "startkurs": 46.5
+   },
+   {
+    "ticker": "MRNA",
+    "namn": "Moderna Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 228.64
+   },
+   {
+    "ticker": "SNDK",
+    "namn": "SanDisk Corp",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 85.36
+   },
+   {
+    "ticker": "MU",
+    "namn": "Micron Technology Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 646.95
+   },
+   {
+    "ticker": "DELL",
+    "namn": "Dell Technologies Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 316.96
+   },
+   {
+    "ticker": "LITE",
+    "namn": "Lumentum Holdings Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 514.63
+   },
+   {
+    "ticker": "RVMD",
+    "namn": "Revolution Medicines Inc",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 173.98
+   },
+   {
+    "ticker": "HPE",
+    "namn": "Hewlett Packard Enterprise Co",
+    "delar": "Momentum",
+    "vikt": 0.0357142857142857,
+    "startkurs": 42.76
+   },
+   {
+    "ticker": "VG",
+    "namn": "Venture Global Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 12.07
+   },
+   {
+    "ticker": "CHTR",
+    "namn": "Charter Communications Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 153.87
+   },
+   {
+    "ticker": "THC",
+    "namn": "Tenet Healthcare Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 286.29
+   },
+   {
+    "ticker": "APA",
+    "namn": "APA Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 46.1
+   },
+   {
+    "ticker": "CMCSA",
+    "namn": "Comcast Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 26.08
+   },
+   {
+    "ticker": "SMCI",
+    "namn": "Super Micro Computer Inc",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 23.76
+   },
+   {
+    "ticker": "DINO",
+    "namn": "HF Sinclair Corp",
+    "delar": "P/FCF",
+    "vikt": 0.0357142857142857,
+    "startkurs": 86.87
+   },
+   {
+    "ticker": "EXEL",
+    "namn": "Exelixis Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 67.61
+   },
+   {
+    "ticker": "DECK",
+    "namn": "Deckers Outdoor Corp",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 86.94
+   },
+   {
+    "ticker": "ADBE",
+    "namn": "Adobe Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 234.79
+   },
+   {
+    "ticker": "TPR",
+    "namn": "Tapestry Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 128.02
+   },
+   {
+    "ticker": "PAYC",
+    "namn": "Paycom Software Inc",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 245.55
+   },
+   {
+    "ticker": "VLO",
+    "namn": "Valero Energy Corp",
+    "delar": "Kvalitet",
+    "vikt": 0.0357142857142857,
+    "startkurs": 329.39
+   }
+  ]
+ }
+]
