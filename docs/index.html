@@ -45,6 +45,13 @@ h2{font-size:15px;margin:0 0 10px}
 .tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:999px;padding:4px 10px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chartwrap{position:relative}
+.ranges{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px;background:var(--chip);border-radius:10px;padding:3px}
+.ranges button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink2);border-radius:8px;padding:7px 0;cursor:pointer;min-height:34px}
+.ranges button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.rsum .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rsum .l{color:var(--ink2);font-size:12px}
+.rsum .p{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:-2px}
 svg{display:block;width:100%;height:auto;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
 .parts{display:grid;grid-template-columns:1fr;gap:8px}
@@ -78,13 +85,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 
   <section class="card">
     <h2>Utveckling mot S&amp;P 500</h2>
-    <div class="tabs" role="group" aria-label="Tidsperiod">
-      <button data-r="all" aria-pressed="true">Sedan start</button>
-      <button data-r="per" aria-pressed="false">Denna period</button>
-      <button data-r="m1" aria-pressed="false">1 mån</button>
-    </div>
+    <div class="rsum" id="rsum" aria-live="polite"></div>
     <div class="legend"><span><i style="background:var(--port)"></i>Portföljen</span><span><i style="background:var(--spy)"></i>S&amp;P 500 (SPY)</span></div>
     <div class="chartwrap"><svg id="chart" viewBox="0 0 600 260" role="img" aria-label="Kumulativ avkastning"></svg><div class="tip" id="tip"></div></div>
+    <div class="ranges" role="group" aria-label="Tidsperiod">
+      <button data-r="w1" aria-pressed="false">1 v</button>
+      <button data-r="m1" aria-pressed="false">1 m</button>
+      <button data-r="m3" aria-pressed="false">3 m</button>
+      <button data-r="ytd" aria-pressed="false">I år</button>
+      <button data-r="per" aria-pressed="false">Period</button>
+      <button data-r="all" aria-pressed="true">Start</button>
+    </div>
   </section>
 
   <section class="card">
@@ -134,8 +145,23 @@ function render(){
 }
 function chart(){
   let k=D.kurva;
-  if(range==='per'){const st=D.aktuell.start,i=k.findIndex(r=>r[0]===st);const b=k[i];k=k.slice(i).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1])}
-  if(range==='m1'){const c=new Date(D.senaste_dag);c.setMonth(c.getMonth()-1);const cs=c.toISOString().slice(0,10);let i=k.findIndex(r=>r[0]>=cs);i=Math.max(0,i-1);const b=k[i];k=k.slice(i).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1])}
+  // basdag = sista stängning före perioden (som hos nätmäklare); finns ingen så tidig data används start
+  const lastD=D.senaste_dag,cut=(m,d)=>{const c=new Date(lastD+'T12:00:00Z');if(m)c.setUTCMonth(c.getUTCMonth()-m);if(d)c.setUTCDate(c.getUTCDate()-d);return c.toISOString().slice(0,10)};
+  const baseIdx=dt=>{let i=0;k.forEach((r,j)=>{if(r[0]<=dt)i=j});return i};
+  let bi=0;
+  if(range==='w1')bi=baseIdx(cut(0,7));
+  if(range==='m1')bi=baseIdx(cut(1));
+  if(range==='m3')bi=baseIdx(cut(3));
+  if(range==='ytd'){const y=lastD.slice(0,4);bi=0;k.forEach((r,j)=>{if(r[0]<y+'-01-01')bi=j})}
+  if(range==='per')bi=Math.max(0,k.findIndex(r=>r[0]===D.aktuell.start));
+  const want={w1:cut(0,7),m1:cut(1),m3:cut(3),ytd:lastD.slice(0,4)+'-01-01'}[range];
+  const short=!!want&&bi===0&&D.kurva[0][0]>want;
+  const b=k[bi];k=k.slice(bi).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1]);
+  const e=k[k.length-1],names={w1:'1 vecka',m1:'1 månad',m3:'3 månader',ytd:'I år',per:'Denna period',all:'Sedan start'};
+  $('#rsum').innerHTML=`<div><div class="l">Portföljen</div><div class="v ${cls(e[1])}">${pct(e[1])}</div></div>
+    <div><div class="l">S&amp;P 500</div><div class="v ${cls(e[2])}">${pct(e[2])}</div></div>
+    <div><div class="l">Skillnad</div><div class="v ${cls(e[1]-e[2])}">${pp(e[1]-e[2])}</div></div>
+    <div class="p">${names[range]}: ${fmtD(k[0][0])} – ${fmtD(e[0])}${short?' (kortare historik – visar sedan start)':''}</div>`;
   const svg=$('#chart'),W=Math.max(280,Math.round(svg.parentNode.clientWidth||600)),H=Math.round(Math.min(280,Math.max(200,W*.55))),L=40,R=8,T=10,B=24;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const vals=k.flatMap(r=>[r[1],r[2]]).concat([0]);
