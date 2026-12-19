@@ -1,0 +1,38 @@
+name: Daglig uppdatering
+
+on:
+  schedule:
+    # 21:45 UTC måndag–fredag = 22:45 svensk vintertid / 23:45 sommartid, efter USA-börsens stängning.
+    # GitHub kan starta schemalagda körningar en stund senare än angiven tid.
+    - cron: "45 21 * * 1-5"
+  workflow_dispatch:        # kör manuellt: Actions → Daglig uppdatering → Run workflow
+  push:
+    paths: ["periods.json"] # ny period (ombalansering) → räkna om direkt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hämta kurser, uppdatera sidan och skicka notis
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PAGE_URL: ${{ vars.PAGE_URL }}
+        run: python update.py
+      - name: Spara data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json prices.csv
+          git diff --cached --quiet || git commit -m "Uppdatering $(date -u +%Y-%m-%d)"
+          git push
