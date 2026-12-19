@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4-faktor</title>
+<meta name="description" content="4-faktorportföljen mot S&P 500, uppdateras varje vardag.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="4-faktor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f6f5f2;--surface:#ffffff;--ink:#1b1d21;--ink2:#555b66;--muted:#8a909b;--line:#e4e2dc;--grid:#eeece7;
+  --port:#2f5fd0;--spy:#9a9ea6;--pos:#1d7a46;--neg:#b8322a;--chip:#efeee9;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16181c;--surface:#1f2227;--ink:#eceef1;--ink2:#b3b8c1;--muted:#7e848e;--line:#2e3238;--grid:#272a30;
+  --port:#7ea3ff;--spy:#7d828b;--pos:#5cc98a;--neg:#ff7b72;--chip:#2a2d33;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 14px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.upd{color:var(--muted);font-size:13px;text-align:right}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab{color:var(--ink2);font-size:13px}
+.big{font-size:32px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.mid{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.sub{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;margin-top:2px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.diff{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-size:15px;margin:0 0 10px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:999px;padding:4px 10px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chartwrap{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
+.parts{display:grid;grid-template-columns:1fr;gap:8px}
+.part{display:grid;grid-template-columns:88px 1fr 64px;align-items:center;gap:10px;font-size:14px}
+.bar{height:10px;position:relative;background:var(--grid);border-radius:4px}
+.bar span{position:absolute;top:0;bottom:0;border-radius:4px}
+.bar .zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.sort{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:4px 0;border-bottom:1px solid var(--line)}
+th.num{text-align:right}
+td{padding:9px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tk{font-weight:600}
+.nm{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+.chip{display:inline-block;background:var(--chip);color:var(--ink2);border-radius:6px;padding:0 6px;font-size:11px;margin-top:2px;margin-right:4px}
+.periods td{font-variant-numeric:tabular-nums}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+.err{color:var(--neg)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>4-faktorportföljen</h1>
+    <div class="upd" id="upd">Laddar …</div>
+  </header>
+
+  <section class="card hero" id="hero" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>Utveckling mot S&amp;P 500</h2>
+    <div class="tabs" role="group" aria-label="Tidsperiod">
+      <button data-r="all" aria-pressed="true">Sedan start</button>
+      <button data-r="per" aria-pressed="false">Denna period</button>
+      <button data-r="m1" aria-pressed="false">1 mån</button>
+    </div>
+    <div class="legend"><span><i style="background:var(--port)"></i>Portföljen</span><span><i style="background:var(--spy)"></i>S&amp;P 500 (SPY)</span></div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 600 260" role="img" aria-label="Kumulativ avkastning"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Delar denna period</h2>
+    <div class="parts" id="parts"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="hold-h">Innehav</h2>
+    <div class="tabs sort" role="group" aria-label="Sortering">
+      <button data-s="sedan" aria-pressed="true">Sedan köp</button>
+      <button data-s="idag" aria-pressed="false">I dag</button>
+      <button data-s="ticker" aria-pressed="false">A–Ö</button>
+    </div>
+    <table><thead><tr><th>Bolag</th><th class="num">I dag</th><th class="num">Sedan köp</th></tr></thead><tbody id="hold"></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Perioder (ombalanseringar)</h2>
+    <table class="periods"><thead><tr><th>Period</th><th class="num">Portföljen</th><th class="num">S&amp;P 500</th><th class="num">Skillnad</th></tr></thead><tbody id="per"></tbody></table>
+  </section>
+
+  <footer>Utdelningsjusterade stängningskurser från Yahoo Finance, köp-och-behåll inom varje period. Uppdateras varje vardag efter USA-börsens stängning. Inte investeringsrådgivning.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const pct=(x,d=1)=>x==null?'–':(x>=0?'+':'−')+Math.abs(x*100).toFixed(d).replace('.',',')+' %';
+const pp=x=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(1).replace('.',',');
+const cls=x=>x==null?'':(x>=0?'pos':'neg');
+const fmtD=d=>{const [y,m,dd]=d.split('-');return `${+dd} ${['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][m-1]}${y!==String(new Date().getFullYear())?' '+y:''}`};
+let D,range='all',sortKey='sedan';
+
+async function load(){
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    D=await r.json();render();
+  }catch(e){$('#upd').innerHTML='<span class="err">Kunde inte läsa data</span>'}
+}
+function render(){
+  const s=D.sedan_start,t=D.idag,a=D.aktuell;
+  $('#upd').textContent='Stängning '+fmtD(D.senaste_dag);
+  $('#hero').innerHTML=`
+   <div><div class="lab">Sedan start ${fmtD(D.start)}</div><div class="big ${cls(s.portfolj)}">${pct(s.portfolj)}</div><div class="sub">S&amp;P 500 ${pct(s.spy)}</div></div>
+   <div><div class="lab">I dag</div><div class="big ${cls(t.portfolj)}">${pct(t.portfolj)}</div><div class="sub">S&amp;P 500 ${pct(t.spy)}</div></div>
+   <div class="diff"><span class="lab">Mot index sedan start</span><span class="mid ${cls(s.portfolj-s.spy)}">${pp(s.portfolj-s.spy)} %-enheter</span></div>`;
+  chart();parts();holdings();periods();
+}
+function chart(){
+  let k=D.kurva;
+  if(range==='per'){const st=D.aktuell.start,i=k.findIndex(r=>r[0]===st);const b=k[i];k=k.slice(i).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1])}
+  if(range==='m1'){const c=new Date(D.senaste_dag);c.setMonth(c.getMonth()-1);const cs=c.toISOString().slice(0,10);let i=k.findIndex(r=>r[0]>=cs);i=Math.max(0,i-1);const b=k[i];k=k.slice(i).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1])}
+  const svg=$('#chart'),W=Math.max(280,Math.round(svg.parentNode.clientWidth||600)),H=Math.round(Math.min(280,Math.max(200,W*.55))),L=40,R=8,T=10,B=24;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vals=k.flatMap(r=>[r[1],r[2]]).concat([0]);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08||.01;lo-=pad;hi+=pad;
+  const x=i=>L+(W-L-R)*(k.length>1?i/(k.length-1):0),y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  const step=niceStep((hi-lo)/4);let g='';
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v*100)}%</text>`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+  const ticks=[0,Math.floor((k.length-1)/2),k.length-1];
+  [...new Set(ticks)].forEach((i,j,arr)=>{g+=`<text x="${x(i)}" y="${H-6}" font-size="11" fill="var(--muted)" text-anchor="${j===0?'start':j===arr.length-1?'end':'middle'}">${fmtD(k[i][0])}</text>`});
+  const path=c=>k.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(r[c]).toFixed(1)).join('');
+  g+=`<path d="${path(2)}" fill="none" stroke="var(--spy)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${path(1)}" fill="none" stroke="var(--port)" stroke-width="2" stroke-linejoin="round"/>`;
+  const last=k.length-1;
+  g+=`<circle cx="${x(last)}" cy="${y(k[last][1])}" r="4" fill="var(--port)" stroke="var(--surface)" stroke-width="2"/>`;
+  g+=`<g id="hov" style="display:none"><line id="hl" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3"/><circle id="hp" r="4" fill="var(--port)" stroke="var(--surface)" stroke-width="2"/><circle id="hs" r="4" fill="var(--spy)" stroke="var(--surface)" stroke-width="2"/></g>`;
+  g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const tip=$('#tip'),hov=svg.querySelector('#hov');
+  const move=ev=>{
+    const p=ev.touches?ev.touches[0]:ev,rc=svg.getBoundingClientRect();
+    const sx=(p.clientX-rc.left)*W/rc.width;
+    const i=Math.max(0,Math.min(last,Math.round((sx-L)/(W-L-R)*last)));
+    const r=k[i];hov.style.display='';
+    svg.querySelector('#hl').setAttribute('x1',x(i));svg.querySelector('#hl').setAttribute('x2',x(i));
+    svg.querySelector('#hp').setAttribute('cx',x(i));svg.querySelector('#hp').setAttribute('cy',y(r[1]));
+    svg.querySelector('#hs').setAttribute('cx',x(i));svg.querySelector('#hs').setAttribute('cy',y(r[2]));
+    tip.style.display='block';
+    tip.innerHTML=`<b>${fmtD(r[0])}</b><br>Portföljen ${pct(r[1])}<br>S&amp;P 500 ${pct(r[2])}`;
+    const px=x(i)*rc.width/W,tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(rc.width-tw,px-tw/2))+'px';tip.style.top='-6px';
+  };
+  const hide=()=>{hov.style.display='none';tip.style.display='none'};
+  const hit=svg.querySelector('#hit');
+  hit.addEventListener('mousemove',move);hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('touchmove',move,{passive:true});hit.addEventListener('touchend',hide);
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const n=r/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+function parts(){
+  const p=D.aktuell.delar,names={ROIC:'ROIC',Momentum:'Momentum','P/FCF':'P/FCF',Kvalitet:'Kvalitet'};
+  const m=Math.max(.05,...Object.values(p).map(v=>Math.abs(v||0)));
+  $('#parts').innerHTML=Object.entries(p).map(([k,v])=>{
+    const w=Math.abs(v)/m*50,left=v>=0?50:50-w;
+    return `<div class="part"><span>${names[k]}</span><div class="bar"><span style="left:${left}%;width:${w}%;background:${v>=0?'var(--pos)':'var(--neg)'}"></span><i class="zero"></i></div><span class="num ${cls(v)}">${pct(v)}</span></div>`}).join('');
+}
+function holdings(){
+  const h=[...D.aktuell.innehav];
+  h.sort(sortKey==='ticker'?(a,b)=>a.ticker.localeCompare(b.ticker):(a,b)=>b[sortKey]-a[sortKey]);
+  $('#hold-h').textContent=`Innehav (${h.length}) – köpta ${fmtD(D.aktuell.start)}`;
+  $('#hold').innerHTML=h.map(r=>`<tr><td><div class="tk">${r.ticker}</div><div class="nm">${r.namn||''}</div>${r.delar.split(' + ').map(d=>`<span class="chip">${d}</span>`).join('')}${r.vikt>0.05?'<span class="chip">dubbel vikt</span>':''}</td><td class="num ${cls(r.idag)}">${pct(r.idag)}</td><td class="num ${cls(r.sedan)}"><b>${pct(r.sedan)}</b></td></tr>`).join('');
+}
+function periods(){
+  $('#per').innerHTML=[...D.perioder].reverse().map(p=>`<tr><td>${fmtD(p.start)} – ${p.pagaende?'nu':fmtD(p.slut)}</td><td class="num ${cls(p.portfolj)}">${pct(p.portfolj)}</td><td class="num ${cls(p.spy)}">${pct(p.spy)}</td><td class="num ${cls(p.portfolj-p.spy)}">${pp(p.portfolj-p.spy)}</td></tr>`).join('');
+}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;document.querySelectorAll('[data-r]').forEach(c=>c.setAttribute('aria-pressed',c===b));chart()});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sortKey=b.dataset.s;document.querySelectorAll('[data-s]').forEach(c=>c.setAttribute('aria-pressed',c===b));holdings()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>D&&chart(),150)});
+load();
+</script>
+</body>
+</html>
