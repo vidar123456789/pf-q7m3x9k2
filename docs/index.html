@@ -157,6 +157,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:18px 10px 0;li
 .ext{display:block;text-align:center;margin-top:14px;padding:11px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550}
 .skel{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--surface) 0,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px;border:1px solid var(--line)}
 @keyframes sk{to{background-position:-200% 0}}
+/* flikar */
+main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tab[hidden]{display:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;margin:0 auto;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line)}
+.tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 4px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:550;min-height:52px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page]{color:var(--accent)}
+.tabbar button[aria-current=page] svg{background:var(--portfill);border-radius:999px;padding:2px 14px;width:52px;box-sizing:border-box;height:28px}
+.tabbar button span{white-space:nowrap}
+footer{margin-top:10px}
 @media (min-width:600px){.big{font-size:44px}main{padding-top:calc(14px + env(safe-area-inset-top))}}
 @media (max-width:360px){.big{font-size:32px}.big2{font-size:22px}.part{grid-template-columns:80px 1fr 60px}}
 </style>
@@ -172,13 +183,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:18px 10px 0;li
   <div id="app"><div class="skel"></div><div class="skel" style="height:300px"></div></div>
 </main>
 
+<nav class="tabbar" aria-label="Flikar">
+  <button data-t="ov" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg><span>Översikt</span></button>
+  <button data-t="hold"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Innehav</span></button>
+  <button data-t="hist"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historik</span></button>
+  <button data-t="reb"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg><span>Ombalansering</span></button>
+</nav>
+
 <div id="sheetroot" hidden>
   <div class="sbg" id="sbg"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"></div>
 </div>
 
 <script>
-const APP_V='2026-12-19b';
+const APP_V='2026-12-19c';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],WD=['sön','mån','tis','ons','tor','fre','lör'];
 const PARTS=['ROIC','Momentum','P/FCF','Kvalitet'];
@@ -223,6 +241,7 @@ function render(){
   if(D.ej_hamtade&&D.ej_hamtade.length)al.push(`Kunde inte hämta kurs för ${D.ej_hamtade.join(', ')} – senast kända kurs används.`);
   $('#alert').innerHTML=al.map(x=>`<div class="alert">${esc(x)}</div>`).join('');
   $('#app').innerHTML=`
+  <div class="tab" data-tab="ov">
   <section class="card hero" id="hero"></section>
   <section class="card">
     <div class="ch"><h2>Utveckling</h2><div class="seg small" role="group" aria-label="Visa">
@@ -233,7 +252,8 @@ function render(){
       ${[['w1','1 v'],['m1','1 m'],['m3','3 m'],['ytd','I år'],['per','Period'],['all','Start']].map(([k,l])=>`<button data-r="${k}" aria-pressed="${range===k}">${l}</button>`).join('')}
     </div>
   </section>
-  <section class="card"><div class="ch"><h2>Nyckeltal</h2><span class="hint" id="st-h"></span></div><div id="stats"></div></section>
+  </div>
+  <div class="tab" data-tab="hold">
   <section class="card"><div class="ch"><h2>Delarna denna period</h2><span class="hint">tryck för att filtrera</span></div><div id="parts"></div></section>
   <section class="card" id="hold-c">
     <div class="ch"><h2 id="hold-h">Innehav</h2></div>
@@ -243,9 +263,16 @@ function render(){
     </div>
     <div class="rows" id="hold"></div>
   </section>
-  <section class="card" id="rebal"></section>
+  </div>
+  <div class="tab" data-tab="hist">
+  <section class="card"><div class="ch"><h2>Nyckeltal</h2><span class="hint" id="st-h"></span></div><div id="stats"></div></section>
   <section class="card"><div class="ch"><h2>Perioder</h2><span class="hint">tryck för innehav</span></div><div id="per"></div></section>
+  </div>
+  <div class="tab" data-tab="reb">
+  <section class="card" id="rebal"></section>
+  </div>
   <footer>Utdelningsjusterade stängningskurser från Yahoo Finance. Lika vikt per del, köp-och-behåll inom varje period, perioderna kedjas ihop. Jämförelse mot SPY. Uppdateras varje vardag efter USA-börsens stängning.<br>Inte investeringsrådgivning.</footer>`;
+  showTab(tab,true);
   hero();chart();parts();filters();holdings();rebal();periods();
   $$('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;press('[data-r]',b);chart()});
   $$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;press('[data-m]',b);chart()});
@@ -253,6 +280,20 @@ function render(){
   if(sheetTk)openSheet(sheetTk,true);
 }
 const press=(sel,b)=>$$(sel).forEach(c=>c.setAttribute('aria-pressed',c===b));
+
+/* ---------------------------------------------------------------- flikar */
+const TABS=['ov','hold','hist','reb'];
+let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):(TABS.includes(localStorage.getItem('tab'))?localStorage.getItem('tab'):'ov');
+function showTab(t,quiet){
+  tab=t;localStorage.setItem('tab',t);
+  if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);
+  $$('.tab').forEach(el=>el.hidden=el.dataset.tab!==t);
+  $$('.tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
+  if(!quiet){scrollTo(0,0);if(t==='ov'&&D)chart()}
+}
+$$('.tabbar button').forEach(b=>b.onclick=()=>{if(b.dataset.t===tab){scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.t)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==tab)showTab(t)});
+const goTab=t=>{if(t!==tab)showTab(t)};
 
 function hero(){
   const s=D.sedan_start,t=D.idag,a=D.aktuell;
