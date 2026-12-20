@@ -180,6 +180,24 @@ def compute(periods: list[dict], px: dict[str, dict[str, float]]) -> dict:
     }
 
 
+def add_riskfree(data: dict, old: dict) -> None:
+    """Lägger riskfri ränta (3-mån US T-bill, Yahoo ^IRX, årsränta som decimal) som 4:e värde i varje kurvrad,
+    för Sharpekvoten i appen. Luckor fylls med föregående värde; misslyckas hämtningen används förra körningens värden."""
+    irx = {d: v / 100 for d, v in yahoo("%5EIRX").items()}
+    prev = {r[0]: r[3] for r in old.get("kurva", []) if len(r) > 3 and r[3] is not None}
+    last = None
+    for r in data["kurva"]:
+        v = irx.get(r[0], prev.get(r[0]))
+        last = v if v is not None else last
+        r.append(round(last, 5) if last is not None else None)
+    if data["kurva"] and data["kurva"][0][3] is None:     # början saknas: fyll bakåt med första kända värdet
+        first = next((r[3] for r in data["kurva"] if r[3] is not None), None)
+        for r in data["kurva"]:
+            if r[3] is not None:
+                break
+            r[3] = first
+
+
 # ------------------------------------------------------------------------------------------------------- notis
 def pct(x: float, dec: int = 1) -> str:
     return f"{x * 100:+.{dec}f}".replace(".", ",").replace("-", "−") + " %"
@@ -219,6 +237,7 @@ def main() -> None:
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     data = compute(periods, px)
     data["ej_hamtade"] = failed
+    add_riskfree(data, old)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     s = data["sedan_start"]
