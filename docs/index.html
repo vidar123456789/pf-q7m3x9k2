@@ -82,6 +82,7 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible;user-select:none;-w
 .stats td{padding:8px 0;border-top:1px solid var(--grid);text-align:right}
 .stats td:first-child{text-align:left;color:var(--ink2)}
 .stats small{display:block;color:var(--muted);font-size:11px}
+.shnote{color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:6px}
 .beat{margin-top:12px;font-size:13px;color:var(--ink2)}
 .beat .track{height:8px;border-radius:4px;background:var(--grid);overflow:hidden;margin-top:6px}
 .beat .track span{display:block;height:100%;background:var(--port);border-radius:4px}
@@ -196,7 +197,7 @@ footer{margin-top:10px}
 </div>
 
 <script>
-const APP_V='2026-12-19c';
+const APP_V='2026-12-20a';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],WD=['sön','mån','tis','ons','tor','fre','lör'];
 const PARTS=['ROIC','Momentum','P/FCF','Kvalitet'];
@@ -323,7 +324,7 @@ function slice(){
   if(want){k.forEach((r,j)=>{if(range==='ytd'?r[0]<want:r[0]<=want)bi=j})}
   const short=!!want&&bi===0&&k[0][0]>want;
   const b=k[bi];
-  return {k:k.slice(bi).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1]),short};
+  return {k:k.slice(bi).map(r=>[r[0],(1+r[1])/(1+b[1])-1,(1+r[2])/(1+b[2])-1,r[3]??null]),short};
 }
 const RN={w1:'1 vecka',m1:'1 månad',m3:'3 månader',ytd:'I år',per:'Denna period',all:'Sedan start'};
 function chart(){
@@ -396,6 +397,13 @@ function stats(k){
   const ext=(a,f)=>{if(!a.length)return null;const v=f(...a);return {v,d:k[a.indexOf(v)+1][0]}};
   const bp=ext(rp,Math.max),bs=ext(rs,Math.max),wp=ext(rp,Math.min),ws=ext(rs,Math.min);
   const beat=rp.filter((x,i)=>x>rs[i]).length;
+  // Sharpekvot: daglig överavkastning mot riskfri ränta (4:e värdet i kurvan, årsränta), årstakt
+  const hasRf=k.slice(0,-1).some(r=>r[3]!=null);
+  const rfd=i=>{const y=k[i][3];return y==null?0:Math.pow(1+y,1/252)-1};
+  const sharpe=a=>{if(a.length<10)return null;const ex=a.map((x,i)=>x-rfd(i));const m=ex.reduce((x,y)=>x+y,0)/ex.length;
+    const sd=Math.sqrt(a.reduce((x,y)=>x+(y-a.reduce((p,q)=>p+q,0)/a.length)**2,0)/(a.length-1));return sd>0?m/sd*Math.sqrt(252):null};
+  const sh=x=>x==null?'–':(x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',');
+  const shp=sharpe(rp),shs=sharpe(rs);
   const row=(l,a,b,f=pct)=>`<tr><td>${l}</td><td class="${cls(a&&a.v!==undefined?a.v:a)}">${a==null?'–':a.v!==undefined?f(a.v)+`<small>${fmtD(a.d)}</small>`:f(a)}</td><td>${b==null?'–':b.v!==undefined?f(b.v)+`<small>${fmtD(b.d)}</small>`:f(b)}</td></tr>`;
   const plain=x=>x==null?'–':num(x)+' %';
   $('#st-h').textContent=RN[range].toLowerCase()+' · '+(n-1)+' handelsdagar';
@@ -405,7 +413,9 @@ function stats(k){
     ${row('Bästa dag',bp,bs)}
     ${row('Sämsta dag',wp,ws)}
     <tr><td>Volatilitet (årstakt)</td><td>${plain(vol(rp))}</td><td>${plain(vol(rs))}</td></tr>
+    <tr><td>Sharpekvot<small>årstakt${hasRf?'':' · ränta 0'}</small></td><td><b>${sh(shp)}</b></td><td>${sh(shs)}</td></tr>
     </tbody></table>
+    <div class="shnote">Sharpekvot = avkastning utöver riskfri ränta${hasRf?' (3-mån amerikansk statsskuldväxel)':''} delat med volatiliteten, uppräknat till årstakt. ${rp.length<60?'Få handelsdagar – talet är mycket osäkert än så länge.':''}</div>
     ${rp.length?`<div class="beat">Slog index <b>${beat} av ${rp.length}</b> dagar (${Math.round(beat/rp.length*100)} %)<div class="track"><span style="width:${beat/rp.length*100}%"></span></div></div>`:''}`;
 }
 
