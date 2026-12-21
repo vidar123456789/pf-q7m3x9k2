@@ -17,6 +17,7 @@ import datetime as dt
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -229,8 +230,17 @@ def notify(data: dict, topic: str, url: str | None) -> None:
         msg["click"] = url
     req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(msg).encode("utf-8"),
                                  headers={"Content-Type": "application/json"}, method="POST")
-    urllib.request.urlopen(req, timeout=20)
-    print("Notis skickad.")
+    # ntfy.sh begränsar per IP-adress och GitHubs körmaskiner delar adresser: vid 429 försök igen en stund senare
+    for wait in (20, 60, 120, 0):
+        try:
+            urllib.request.urlopen(req, timeout=20)
+            print("Notis skickad.")
+            return
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not wait:
+                raise
+            print(f"ntfy svarade 429, försöker igen om {wait} s")
+            time.sleep(wait)
 
 
 def market_open() -> bool:
