@@ -26,11 +26,13 @@ CACHE = ROOT / "prices.csv"          # kurscache: Yahoo kan tappa historik, spar
 OUT = ROOT / "docs" / "data.json"
 BENCH = "SPY"
 PARTS = ["ROIC", "Momentum", "P/FCF", "Kvalitet"]
+META: dict[str, dict] = {}                # Yahoo-metadata per ticker (börsens handelstider, senaste kurstid)
 
 
 # ------------------------------------------------------------------------------------------------------- kurser
 def yahoo(ticker: str, rng: str = "1y") -> dict[str, float]:
-    """Utdelningsjusterade dagskurser {ÅÅÅÅ-MM-DD: kurs} från Yahoo. Tom dict om det misslyckas."""
+    """Utdelningsjusterade dagskurser {ÅÅÅÅ-MM-DD: kurs} från Yahoo. Tom dict om det misslyckas.
+    Under pågående handel är dagens värde senaste kurs."""
     sym = ticker.replace(".", "-")
     for host in ("query1", "query2"):
         for attempt in range(3):
@@ -38,13 +40,20 @@ def yahoo(ticker: str, rng: str = "1y") -> dict[str, float]:
                 url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d"
                 req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
                 d = json.load(urllib.request.urlopen(req, timeout=20))["chart"]["result"][0]
-                off = d["meta"].get("gmtoffset", -18000)
+                meta = d["meta"]
+                META[ticker] = meta
+                off = meta.get("gmtoffset", -18000)
                 close = d["indicators"]["quote"][0]["close"]
                 adj = d["indicators"].get("adjclose", [{}])[0].get("adjclose", close)
                 out = {}
                 for ts, a in zip(d["timestamp"], adj):
                     if a is not None:
                         out[dt.datetime.fromtimestamp(ts + off, dt.timezone.utc).date().isoformat()] = float(a)
+                rt, rp = meta.get("regularMarketTime"), meta.get("regularMarketPrice")
+                if rt and rp:                             # dagens stapel kan sakna kurs mitt under handeln
+                    day = dt.datetime.fromtimestamp(rt + off, dt.timezone.utc).date().isoformat()
+                    if day not in out and (not out or day > max(out)):
+                        out[day] = float(rp)
                 return out
             except Exception:
                 time.sleep(1 + 2 * attempt)
@@ -224,10 +233,19 @@ def notify(data: dict, topic: str, url: str | None) -> None:
     print("Notis skickad.")
 
 
+def market_open() -> bool:
+    """Pågår ordinarie handel i USA just nu? (enligt Yahoos handelstider för SPY)"""
+    reg = META.get(BENCH, {}).get("currentTradingPeriod", {}).get("regular", {})
+    now = time.time()
+    return bool(reg) and reg.get("start", 0) <= now < reg.get("end", 0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ingen-notis", action="store_true")
     ap.add_argument("--tvinga-notis", action="store_true", help="skicka även om ingen ny handelsdag finns (test)")
+    ap.add_argument("--intradag", action="store_true",
+                    help="körning under börsdagen: aldrig notis, skriv bara om kurserna ändrats")
     a = ap.parse_args()
     periods = json.loads(PERIODS.read_text(encoding="utf-8"))
     tickers = sorted({h["ticker"] for p in periods for h in p["holdings"]} | {BENCH})
@@ -238,17 +256,32 @@ def main() -> None:
     data = compute(periods, px)
     data["ej_hamtade"] = failed
     add_riskfree(data, old)
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    data["intradag"] = market_open()                      # True = kurserna är från pågående handel, inte stängning
+    rt = META.get(BENCH, {}).get("regularMarketTime")
+    data["kurstid"] = (dt.datetime.fromtimestamp(rt, dt.timezone.utc).isoformat(timespec="minutes")
+                       if rt else data["uppdaterad"])
+    # notis_dag = senaste handelsdag som det skickats kvällsnotis för (intradagskörningar ändrar senaste_dag)
+    data["notis_dag"] = old.get("notis_dag") or old.get("senaste_dag")
     s = data["sedan_start"]
-    print(f"{data['senaste_dag']}: i dag {pct(data['idag']['portfolj'])} (SPY {pct(data['idag']['spy'])}), "
+    print(f"{data['senaste_dag']}{' (pågående handel)' if data['intradag'] else ''}: "
+          f"i dag {pct(data['idag']['portfolj'])} (SPY {pct(data['idag']['spy'])}), "
           f"sedan start {pct(s['portfolj'])} (SPY {pct(s['spy'])})" + (f". Ej hämtade: {failed}" if failed else ""))
     topic = os.environ.get("NTFY_TOPIC", "").strip()
-    new_day = data["senaste_dag"] != old.get("senaste_dag")
-    if topic and not a.ingen_notis and (new_day or a.tvinga_notis):
-        notify(data, topic, os.environ.get("PAGE_URL", "").strip() or None)
-    elif topic and not new_day:
+    if a.intradag:
+        skip = ("uppdaterad", "kurstid", "notis_dag")
+        if {k: v for k, v in data.items() if k not in skip} == {k: v for k, v in old.items() if k not in skip}:
+            print("Inga nya kurser – data.json lämnas orörd.")
+            return
+    elif topic and not a.ingen_notis and (data["senaste_dag"] != data["notis_dag"] or a.tvinga_notis):
+        try:
+            notify(data, topic, os.environ.get("PAGE_URL", "").strip() or None)
+            data["notis_dag"] = data["senaste_dag"]
+        except Exception as e:                            # siffrorna sparas ändå; nästa kvällskörning försöker igen
+            print(f"Notisen kunde inte skickas: {e}")
+    elif topic and not a.ingen_notis:
         print("Ingen ny handelsdag – ingen notis.")
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
