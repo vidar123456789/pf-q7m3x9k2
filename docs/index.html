@@ -197,7 +197,7 @@ footer{margin-top:10px}
 </div>
 
 <script>
-const APP_V='2026-12-20a';
+const APP_V='2026-12-21a';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],WD=['sön','mån','tis','ons','tor','fre','lör'];
 const PARTS=['ROIC','Momentum','P/FCF','Kvalitet'];
@@ -235,7 +235,10 @@ async function load(){
 function render(){
   const a=D.aktuell,P=D.perioder;
   const up=new Date(D.uppdaterad);
-  $('#upd').textContent=`Stängning ${fmtD(D.senaste_dag,true)} · uppdaterad ${up.toLocaleString('sv-SE',{weekday:'short',hour:'2-digit',minute:'2-digit'})}`;
+  const kt=new Date(D.kurstid||D.uppdaterad);
+  $('#upd').textContent=D.intradag
+    ?`Pågående handel · kurser kl. ${kt.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} (ca 15 min)`
+    :`Stängning ${fmtD(D.senaste_dag,true)} · uppdaterad ${up.toLocaleString('sv-SE',{weekday:'short',hour:'2-digit',minute:'2-digit'})}`;
   const al=[];
   const age=(dd(today())-dd(D.senaste_dag))/864e5;
   if(age>4)al.push(`Senaste kurserna är från ${fmtD(D.senaste_dag,true)} – den dagliga uppdateringen kan ha misslyckats.`);
@@ -272,7 +275,7 @@ function render(){
   <div class="tab" data-tab="reb">
   <section class="card" id="rebal"></section>
   </div>
-  <footer>Utdelningsjusterade stängningskurser från Yahoo Finance. Lika vikt per del, köp-och-behåll inom varje period, perioderna kedjas ihop. Jämförelse mot SPY. Uppdateras varje vardag efter USA-börsens stängning.<br>Inte investeringsrådgivning.</footer>`;
+  <footer>Utdelningsjusterade stängningskurser från Yahoo Finance. Lika vikt per del, köp-och-behåll inom varje period, perioderna kedjas ihop. Jämförelse mot SPY. Uppdateras ungefär var 15:e minut medan USA-börsen är öppen och med stängningskurser varje vardagskväll.<br>Inte investeringsrådgivning.</footer>`;
   showTab(tab,true);
   hero();chart();parts();filters();holdings();rebal();periods();
   $$('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;press('[data-r]',b);chart()});
