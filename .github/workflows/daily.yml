@@ -5,6 +5,9 @@ on:
     # 21:45 UTC måndag–fredag = 22:45 svensk vintertid / 23:45 sommartid, efter USA-börsens stängning.
     # GitHub kan starta schemalagda körningar en stund senare än angiven tid.
     - cron: "45 21 * * 1-5"
+    # Var 15:e minut under USA-börsens öppettider (13:30–20:00 UTC sommar, 14:30–21:00 vinter): aktuella kurser i
+    # appen, ingen notis. Körningar utanför öppettiderna ändrar inget (update.py hoppar över om kurserna är oförändrade).
+    - cron: "*/15 13-20 * * 1-5"
   workflow_dispatch:        # kör manuellt: Actions → Daglig uppdatering → Run workflow
   push:
     paths: ["periods.json"] # ny period (ombalansering) → räkna om direkt
@@ -28,11 +31,18 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PAGE_URL: ${{ vars.PAGE_URL }}
-        run: python update.py
+        run: |
+          if [ "${{ github.event.schedule }}" = "*/15 13-20 * * 1-5" ]; then
+            python update.py --intradag
+          else
+            python update.py
+          fi
       - name: Spara data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data.json prices.csv
-          git diff --cached --quiet || git commit -m "Uppdatering $(date -u +%Y-%m-%d)"
+          git diff --cached --quiet && exit 0
+          git commit -m "Uppdatering $(date -u +%Y-%m-%d\ %H:%M)"
+          git pull --rebase -X theirs   # någon annan commit kom emellan (t.ex. uppladdning): lägg vår data överst
           git push
